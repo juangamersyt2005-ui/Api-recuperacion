@@ -1,154 +1,72 @@
-# API del Taller de Motocicletas
+# API REST del taller de motocicletas
 
-Proyecto para administrar clientes, motocicletas, mecánicos, órdenes de trabajo,
-servicios y repuestos. La API organiza las capas por recurso, siguiendo la
-estructura del proyecto de referencia:
+Backend en Flask organizado por capas. Flutter se comunica con la API por HTTP; la API se conecta a MySQL.
 
-- `Models/`: modelo y campos de cada tabla;
-- `Services/`: operaciones y reglas de negocio de cada recurso y consulta;
-- `Controllers/`: validación de la solicitud y preparación de respuestas;
-- `Routes/`: Blueprints con los endpoints HTTP;
-- `app/repositorios/`: consultas y transacciones MySQL compartidas;
-- `app/`: configuración Flask, conexión y documentación OpenAPI.
+## Carpetas principales
 
-## Preparar la base de datos
+- `Routes/`: direcciones y m?todos HTTP.
+- `Controllers/`: respuestas de cada endpoint.
+- `Models/`: campos de cada tabla.
+- `Services/`: validaciones y reglas de negocio.
+- `app/`: conexi?n MySQL, consultas compartidas y Swagger.
+- `database/`: esquema y datos de prueba entregados.
 
-Consulta el modelo en database/modelo.md. La base contiene ocho tablas relacionadas.
-Primero crea una base llamada
-taller_motos. En Aiven, créala en Connect > Databases > Create database. En una
-instalación local puedes ejecutar:
+## Base de datos
 
-    CREATE DATABASE taller_motos CHARACTER SET utf8mb4;
+La API usa la base indicada en la configuraci?n local `.env` y respeta sus tablas. El archivo `.env` y el certificado `ca.pem` son privados y no se suben a Git.
 
-Selecciona taller_motos y ejecuta en este orden:
+- `database/esquema.sql`: crea las ocho tablas y sus relaciones.
+- `database/datos_prueba.sql`: contiene los registros de ejemplo del SQL entregado. Se ejecuta una sola vez en una base vac?a.
+- `database/modelo.md`: enumera campos y relaciones.
 
-1. database/esquema.sql
-2. database/datos_prueba.sql
+## Ejecutar la API
 
-El primer archivo crea las tablas y relaciones. El segundo carga clientes,
-motos, órdenes, servicios y repuestos para practicar las consultas.
+Desde esta carpeta, con Python instalado:
 
-## Ejecutar en el computador
+```powershell
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+py app.py
+```
 
-Instala Python 3.10 o posterior y MySQL. Abre una terminal en esta carpeta:
+La API local queda en `http://127.0.0.1:5000`. La ruta `/api/salud` confirma la conexi?n con MySQL.
 
-    py -m venv .venv
-    .venv\Scripts\Activate.ps1
-    pip install -r requirements.txt
-    Copy-Item .env.example .env
+## CRUD
 
-Edita .env con el host, puerto, usuario, contraseña y nombre de base de datos.
-Para MySQL local deja MYSQL_SSL_CA vacío. Inicia la API:
+Cada recurso tiene estas rutas:
 
-    py servidor.py
+- `GET /api/RECURSO`: consultar todos.
+- `POST /api/RECURSO`: crear.
+- `GET /api/RECURSO/ID`: consultar uno.
+- `PUT /api/RECURSO/ID`: actualizar.
+- `DELETE /api/RECURSO/ID`: eliminar cuando las relaciones lo permitan.
 
-Abre http://127.0.0.1:5000/docs para ver Swagger. La dirección
-http://127.0.0.1:5000/api/salud confirma si la API llega a MySQL.
+Recursos: `clientes`, `motocicletas`, `mecanicos`, `ordenes`, `servicios`, `repuestos`, `detalle_servicios` y `detalle_repuestos`.
 
-## Crear MySQL en Aiven
+## Consultas relacionadas del proyecto
 
-1. En Aiven crea un servicio MySQL. Escoge una región cercana a la de Render.
-2. Abre Connect > Databases y crea taller_motos.
-3. En Overview copia Host, Port, User y Password. Guarda la contraseña en un
-   lugar privado.
-4. Descarga el certificado CA desde la sección de conexión.
-5. En MySQL Workbench o DBeaver crea una conexión con esos datos y configura
-   SSL con el certificado CA. Selecciona taller_motos.
-6. Ejecuta database/esquema.sql y después database/datos_prueba.sql.
-7. Comprueba que aparecen ocho tablas y que clientes tiene tres registros.
+- Historial de servicios por motocicleta.
+- Historial de mantenimiento por cliente.
+- ?rdenes pendientes.
+- Servicios realizados en un per?odo.
+- Repuestos usados en una orden.
+- ?rdenes por mec?nico.
+- Costo total de una orden.
+- Motocicletas con ?rdenes pendientes.
+- Detalle completo de una orden.
 
-Aiven cifra el tráfico hacia MySQL. La API valida el certificado del servidor
-cuando se configura MYSQL_SSL_CA con el archivo CA.
+## Swagger
+
+- Interfaz para probar la API: `/docs`.
+- Documento OpenAPI: `/openapi.json`.
+- Copia del documento: `swagger.json`.
 
 ## Publicar en Render
 
-Render toma el código desde un repositorio Git. Crea un repositorio nuevo para
-esta carpeta Api taller. No subas .env ni la contraseña. Desde una terminal
-abierta en Api taller, publica el código:
+El repositorio de GitHub ya contiene el proyecto. En Render crea un Web Service desde la rama `main` y configura:
 
-    git init
-    git add .
-    git commit -m "Primera version de la API del taller"
-    git branch -M main
-    git remote add origin DIRECCION_DE_TU_REPOSITORIO
-    git push -u origin main
+- Build Command: `pip install -r requirements.txt`
+- Start Command: `gunicorn --bind 0.0.0.0:$PORT servidor:app`
+- Health Check Path: `/api/salud`
 
-En Render:
-
-1. Selecciona New > Web Service y conecta ese repositorio.
-2. Usa Runtime Python 3.
-3. Build Command: pip install -r requirements.txt
-4. Start Command: gunicorn --bind 0.0.0.0:$PORT servidor:app
-5. En Environment agrega MYSQL_HOST, MYSQL_PORT, MYSQL_USER, MYSQL_PASSWORD,
-   MYSQL_DB y MYSQL_SSL_CA.
-6. Sube el CA de Aiven en Environment > Secret Files, con nombre ca.pem.
-   Configura MYSQL_SSL_CA como /etc/secrets/ca.pem.
-7. Guarda y despliega. Cuando Render muestre la URL del servicio, abre
-   TU-URL/api/salud y TU-URL/docs.
-
-Para limitar quién puede conectarse a MySQL, consulta la pestaña Connect >
-Outbound del servicio Render y agrega esos rangos IP a la lista permitida del
-servicio Aiven. Aiven deja el filtro abierto por defecto; si lo cambias,
-recuerda incluir todas las direcciones de salida de Render.
-
-## Conectar Flutter
-
-Desde la carpeta del proyecto Flutter, descarga primero la dependencia HTTP:
-
-    flutter pub get
-
-En Android Emulator, la dirección inicial de la aplicación apunta a la API local
-del computador. Cuando Render esté activo, ejecuta la aplicación Flutter con la
-URL del API:
-
-    flutter run --dart-define=URL_API=https://TU-SERVICIO.onrender.com/api
-
-Para compilar el instalador Android:
-
-    flutter build apk --dart-define=URL_API=https://TU-SERVICIO.onrender.com/api
-
-Flutter envía solicitudes HTTP a Flask. La aplicación no se conecta a MySQL.
-
-## Guías oficiales
-
-- [Conectar Python con Aiven MySQL](https://aiven.io/docs/products/mysql/howto/connect-with-python)
-- [Certificados TLS de Aiven](https://aiven.io/docs/platform/concepts/tls-ssl-certificates)
-- [Desplegar Flask en Render](https://render.com/docs/deploy-flask)
-- [Variables de entorno de Render](https://render.com/docs/configure-environment-variables)
-- [Direcciones de salida de Render](https://render.com/docs/outbound-ip-addresses)
-- [Restringir IP en Aiven](https://aiven.io/docs/platform/howto/restrict-access)
-
-## Endpoints y consultas
-
-Los recursos clientes, motocicletas, mecanicos, ordenes, servicios, repuestos,
-detalle_servicios y detalle_repuestos tienen GET de lista, GET de registro,
-POST, PUT y DELETE. Todos aparecen en /docs.
-
-Hay nueve consultas relacionadas:
-
-- /api/consultas/motocicletas/1/historial
-- /api/consultas/clientes/1/historial
-- /api/consultas/ordenes/pendientes
-- /api/consultas/servicios/periodo?desde=2026-01-01&hasta=2026-12-31
-- /api/consultas/ordenes/1/repuestos
-- /api/consultas/mecanicos/ordenes
-- /api/consultas/ordenes/1/costo
-- /api/consultas/motocicletas/pendientes
-- /api/consultas/ordenes/1/detalle
-
-## Reglas de negocio
-
-Además de las relaciones entre las tablas, la API aplica estas reglas:
-
-1. La placa de una motocicleta y el documento de un cliente o mecánico no se
-   repiten.
-2. Solo se puede asignar a una orden un mecánico activo.
-3. No se agregan servicios inactivos a una orden.
-4. El inventario no puede quedar negativo. Al usar, cambiar o quitar un repuesto,
-   la existencia se actualiza en la misma transacción MySQL.
-5. Una orden cerrada no admite cambios, detalles nuevos ni eliminación.
-6. Las cantidades son mayores que cero y los precios no son negativos.
-7. Una orden se cierra cuando tiene un mecánico asignado y al menos un servicio.
-8. Los estados permitidos son pendiente, en_proceso y cerrada. Una orden atendida
-   no vuelve a pendiente.
-9. MySQL impide borrar registros que todavía tienen datos relacionados.
+Agrega en Render las variables de conexi?n que usa `.env` y el certificado CA como Secret File. Configura `MYSQL_SSL_CA` con la ruta que Render asigna al archivo. No publiques `.env`, contrase?as ni `ca.pem`.

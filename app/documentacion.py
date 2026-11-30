@@ -177,7 +177,7 @@ def crear_documentacion():
                     },
                 },
                 "responses": {
-                    "201": _respuesta_registro("Registro creado.", nombre),
+                    "200": _respuesta_registro("Registro creado.", nombre),
                     "400": _respuesta(
                         "Faltan datos o hay valores inválidos.",
                         "#/components/schemas/Error",

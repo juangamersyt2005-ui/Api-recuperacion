@@ -15,7 +15,7 @@ class recursoController:
     @classmethod
     def add(cls):
         registro = cls.servicio.add(request.get_json(silent=True))
-        return jsonify(mensaje="Registro creado correctamente.", datos=registro), 201
+        return jsonify(mensaje="Registro creado correctamente.", datos=registro), 200
 
     @classmethod
     def update(cls, registro_id):

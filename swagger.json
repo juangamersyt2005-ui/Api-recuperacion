@@ -1,0 +1,2984 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API del Taller de Motocicletas",
+    "version": "1.0.0",
+    "description": "API REST del proyecto de mantenimiento de motocicletas. Los datos se administran con Flask y MySQL."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Servidor actual"
+    }
+  ],
+  "paths": {
+    "/": {
+      "get": {
+        "summary": "Información de la API",
+        "responses": {
+          "200": {
+            "description": "La API está disponible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    },
+                    "documentacion": {
+                      "type": "string"
+                    },
+                    "salud": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/salud": {
+      "get": {
+        "summary": "Revisar la conexión con MySQL",
+        "responses": {
+          "200": {
+            "description": "La API y la base de datos responden.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "estado": {
+                      "type": "string"
+                    },
+                    "base_de_datos": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "No fue posible conectarse con MySQL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/clientes": {
+      "get": {
+        "summary": "Consultar clientes",
+        "responses": {
+          "200": {
+            "description": "Lista de registros.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Clientes"
+                      }
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "El recurso no existe."
+          }
+        }
+      },
+      "post": {
+        "summary": "Registrar clientes",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientesEntrada"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Registro creado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    },
+                    "datos": {
+                      "$ref": "#/components/schemas/Clientes"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Faltan datos o hay valores inválidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "El dato ya existe o tiene relaciones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/clientes/{registro_id}": {
+      "parameters": [
+        {
+          "name": "registro_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Consultar un registro de clientes",
+        "responses": {
+          "200": {
+            "description": "Registro encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    },
+                    "datos": {
+                      "$ref": "#/components/schemas/Clientes"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Actualizar clientes",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientesEntrada"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Registro actualizado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    },
+                    "datos": {
+                      "$ref": "#/components/schemas/Clientes"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Hay valores inválidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "El dato está relacionado o ya existe.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Eliminar clientes",
+        "responses": {
+          "200": {
+            "description": "Registro eliminado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No se puede eliminar por sus relaciones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/motocicletas": {
+      "get": {
+        "summary": "Consultar motocicletas",
+        "responses": {
+          "200": {
+            "description": "Lista de registros.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Motocicletas"
+                      }
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "El recurso no existe."
+          }
+        }
+      },
+      "post": {
+        "summary": "Registrar motocicletas",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MotocicletasEntrada"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Registro creado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    },
+                    "datos": {
+                      "$ref": "#/components/schemas/Motocicletas"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Faltan datos o hay valores inválidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "El dato ya existe o tiene relaciones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/motocicletas/{registro_id}": {
+      "parameters": [
+        {
+          "name": "registro_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Consultar un registro de motocicletas",
+        "responses": {
+          "200": {
+            "description": "Registro encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    },
+                    "datos": {
+                      "$ref": "#/components/schemas/Motocicletas"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Actualizar motocicletas",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MotocicletasEntrada"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Registro actualizado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    },
+                    "datos": {
+                      "$ref": "#/components/schemas/Motocicletas"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Hay valores inválidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "El dato está relacionado o ya existe.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Eliminar motocicletas",
+        "responses": {
+          "200": {
+            "description": "Registro eliminado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No se puede eliminar por sus relaciones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mecanicos": {
+      "get": {
+        "summary": "Consultar mecanicos",
+        "responses": {
+          "200": {
+            "description": "Lista de registros.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Mecanicos"
+                      }
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "El recurso no existe."
+          }
+        }
+      },
+      "post": {
+        "summary": "Registrar mecanicos",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MecanicosEntrada"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Registro creado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    },
+                    "datos": {
+                      "$ref": "#/components/schemas/Mecanicos"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Faltan datos o hay valores inválidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "El dato ya existe o tiene relaciones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mecanicos/{registro_id}": {
+      "parameters": [
+        {
+          "name": "registro_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Consultar un registro de mecanicos",
+        "responses": {
+          "200": {
+            "description": "Registro encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    },
+                    "datos": {
+                      "$ref": "#/components/schemas/Mecanicos"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Actualizar mecanicos",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MecanicosEntrada"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Registro actualizado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    },
+                    "datos": {
+                      "$ref": "#/components/schemas/Mecanicos"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Hay valores inválidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "El dato está relacionado o ya existe.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Eliminar mecanicos",
+        "responses": {
+          "200": {
+            "description": "Registro eliminado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No se puede eliminar por sus relaciones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ordenes": {
+      "get": {
+        "summary": "Consultar ordenes",
+        "responses": {
+          "200": {
+            "description": "Lista de registros.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Ordenes"
+                      }
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "El recurso no existe."
+          }
+        }
+      },
+      "post": {
+        "summary": "Registrar ordenes",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrdenesEntrada"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Registro creado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    },
+                    "datos": {
+                      "$ref": "#/components/schemas/Ordenes"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Faltan datos o hay valores inválidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "El dato ya existe o tiene relaciones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ordenes/{registro_id}": {
+      "parameters": [
+        {
+          "name": "registro_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Consultar un registro de ordenes",
+        "responses": {
+          "200": {
+            "description": "Registro encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    },
+                    "datos": {
+                      "$ref": "#/components/schemas/Ordenes"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Actualizar ordenes",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrdenesEntrada"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Registro actualizado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    },
+                    "datos": {
+                      "$ref": "#/components/schemas/Ordenes"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Hay valores inválidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "El dato está relacionado o ya existe.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Eliminar ordenes",
+        "responses": {
+          "200": {
+            "description": "Registro eliminado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No se puede eliminar por sus relaciones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/servicios": {
+      "get": {
+        "summary": "Consultar servicios",
+        "responses": {
+          "200": {
+            "description": "Lista de registros.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Servicios"
+                      }
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "El recurso no existe."
+          }
+        }
+      },
+      "post": {
+        "summary": "Registrar servicios",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ServiciosEntrada"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Registro creado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    },
+                    "datos": {
+                      "$ref": "#/components/schemas/Servicios"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Faltan datos o hay valores inválidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "El dato ya existe o tiene relaciones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/servicios/{registro_id}": {
+      "parameters": [
+        {
+          "name": "registro_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Consultar un registro de servicios",
+        "responses": {
+          "200": {
+            "description": "Registro encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    },
+                    "datos": {
+                      "$ref": "#/components/schemas/Servicios"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Actualizar servicios",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ServiciosEntrada"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Registro actualizado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    },
+                    "datos": {
+                      "$ref": "#/components/schemas/Servicios"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Hay valores inválidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "El dato está relacionado o ya existe.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Eliminar servicios",
+        "responses": {
+          "200": {
+            "description": "Registro eliminado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No se puede eliminar por sus relaciones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/repuestos": {
+      "get": {
+        "summary": "Consultar repuestos",
+        "responses": {
+          "200": {
+            "description": "Lista de registros.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Repuestos"
+                      }
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "El recurso no existe."
+          }
+        }
+      },
+      "post": {
+        "summary": "Registrar repuestos",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RepuestosEntrada"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Registro creado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    },
+                    "datos": {
+                      "$ref": "#/components/schemas/Repuestos"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Faltan datos o hay valores inválidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "El dato ya existe o tiene relaciones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/repuestos/{registro_id}": {
+      "parameters": [
+        {
+          "name": "registro_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Consultar un registro de repuestos",
+        "responses": {
+          "200": {
+            "description": "Registro encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    },
+                    "datos": {
+                      "$ref": "#/components/schemas/Repuestos"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Actualizar repuestos",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RepuestosEntrada"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Registro actualizado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    },
+                    "datos": {
+                      "$ref": "#/components/schemas/Repuestos"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Hay valores inválidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "El dato está relacionado o ya existe.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Eliminar repuestos",
+        "responses": {
+          "200": {
+            "description": "Registro eliminado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No se puede eliminar por sus relaciones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/detalle_servicios": {
+      "get": {
+        "summary": "Consultar detalle_servicios",
+        "responses": {
+          "200": {
+            "description": "Lista de registros.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Detalle_servicios"
+                      }
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "El recurso no existe."
+          }
+        }
+      },
+      "post": {
+        "summary": "Registrar detalle_servicios",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Detalle_serviciosEntrada"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Registro creado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    },
+                    "datos": {
+                      "$ref": "#/components/schemas/Detalle_servicios"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Faltan datos o hay valores inválidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "El dato ya existe o tiene relaciones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/detalle_servicios/{registro_id}": {
+      "parameters": [
+        {
+          "name": "registro_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Consultar un registro de detalle_servicios",
+        "responses": {
+          "200": {
+            "description": "Registro encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    },
+                    "datos": {
+                      "$ref": "#/components/schemas/Detalle_servicios"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Actualizar detalle_servicios",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Detalle_serviciosEntrada"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Registro actualizado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    },
+                    "datos": {
+                      "$ref": "#/components/schemas/Detalle_servicios"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Hay valores inválidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "El dato está relacionado o ya existe.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Eliminar detalle_servicios",
+        "responses": {
+          "200": {
+            "description": "Registro eliminado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No se puede eliminar por sus relaciones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/detalle_repuestos": {
+      "get": {
+        "summary": "Consultar detalle_repuestos",
+        "responses": {
+          "200": {
+            "description": "Lista de registros.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Detalle_repuestos"
+                      }
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "El recurso no existe."
+          }
+        }
+      },
+      "post": {
+        "summary": "Registrar detalle_repuestos",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Detalle_repuestosEntrada"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Registro creado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    },
+                    "datos": {
+                      "$ref": "#/components/schemas/Detalle_repuestos"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Faltan datos o hay valores inválidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "El dato ya existe o tiene relaciones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/detalle_repuestos/{registro_id}": {
+      "parameters": [
+        {
+          "name": "registro_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Consultar un registro de detalle_repuestos",
+        "responses": {
+          "200": {
+            "description": "Registro encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    },
+                    "datos": {
+                      "$ref": "#/components/schemas/Detalle_repuestos"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Actualizar detalle_repuestos",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Detalle_repuestosEntrada"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Registro actualizado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    },
+                    "datos": {
+                      "$ref": "#/components/schemas/Detalle_repuestos"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Hay valores inválidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "El dato está relacionado o ya existe.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Eliminar detalle_repuestos",
+        "responses": {
+          "200": {
+            "description": "Registro eliminado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No se puede eliminar por sus relaciones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/consultas/motocicletas/{motocicleta_id}/historial": {
+      "get": {
+        "summary": "Historial de servicios de una motocicleta",
+        "parameters": [
+          {
+            "name": "motocicleta_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta completada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Faltan parámetros o tienen formato inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No se encontró el registro solicitado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/consultas/clientes/{cliente_id}/historial": {
+      "get": {
+        "summary": "Historial de mantenimiento de un cliente",
+        "parameters": [
+          {
+            "name": "cliente_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta completada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Faltan parámetros o tienen formato inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No se encontró el registro solicitado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/consultas/ordenes/pendientes": {
+      "get": {
+        "summary": "Órdenes pendientes de atención",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Consulta completada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Faltan parámetros o tienen formato inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No se encontró el registro solicitado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/consultas/servicios/periodo": {
+      "get": {
+        "summary": "Servicios realizados entre dos fechas",
+        "parameters": [
+          {
+            "name": "desde",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Usa el formato AAAA-MM-DD."
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Usa el formato AAAA-MM-DD."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta completada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Faltan parámetros o tienen formato inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No se encontró el registro solicitado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/consultas/ordenes/{orden_id}/repuestos": {
+      "get": {
+        "summary": "Repuestos usados en una orden",
+        "parameters": [
+          {
+            "name": "orden_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta completada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Faltan parámetros o tienen formato inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No se encontró el registro solicitado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/consultas/mecanicos/ordenes": {
+      "get": {
+        "summary": "Órdenes asignadas a los mecánicos",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Consulta completada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Faltan parámetros o tienen formato inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No se encontró el registro solicitado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/consultas/ordenes/{orden_id}/costo": {
+      "get": {
+        "summary": "Costo total de una orden",
+        "parameters": [
+          {
+            "name": "orden_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta completada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "$ref": "#/components/schemas/CostoOrden"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Faltan parámetros o tienen formato inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No se encontró el registro solicitado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/consultas/motocicletas/pendientes": {
+      "get": {
+        "summary": "Motocicletas con órdenes pendientes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Consulta completada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Faltan parámetros o tienen formato inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No se encontró el registro solicitado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/consultas/ordenes/{orden_id}/detalle": {
+      "get": {
+        "summary": "Detalle de una orden con servicios y repuestos",
+        "parameters": [
+          {
+            "name": "orden_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta completada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "$ref": "#/components/schemas/DetalleOrden"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Faltan parámetros o tienen formato inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No se encontró el registro solicitado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "CostoOrden": {
+        "type": "object",
+        "properties": {
+          "id_orden": {
+            "type": "integer"
+          },
+          "total_servicios": {
+            "type": "number"
+          },
+          "total_repuestos": {
+            "type": "number"
+          },
+          "costo_total": {
+            "type": "number"
+          }
+        }
+      },
+      "DetalleOrden": {
+        "type": "object",
+        "properties": {
+          "id_orden": {
+            "type": "integer"
+          },
+          "placa": {
+            "type": "string"
+          },
+          "marca": {
+            "type": "string"
+          },
+          "modelo": {
+            "type": "string"
+          },
+          "cliente": {
+            "type": "string"
+          },
+          "mecanico": {
+            "type": "string",
+            "nullable": true
+          },
+          "estado": {
+            "type": "string"
+          },
+          "descripcion_problema": {
+            "type": "string"
+          },
+          "servicios": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "repuestos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "costo_total": {
+            "type": "number"
+          }
+        }
+      },
+      "Clientes": {
+        "type": "object",
+        "properties": {
+          "id_cliente": {
+            "type": "integer"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "documento": {
+            "type": "string"
+          },
+          "telefono": {
+            "type": "string"
+          },
+          "correo": {
+            "type": "string"
+          },
+          "direccion": {
+            "type": "string"
+          },
+          "fecha_registro": {
+            "type": "string"
+          }
+        }
+      },
+      "ClientesEntrada": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string"
+          },
+          "documento": {
+            "type": "string"
+          },
+          "telefono": {
+            "type": "string"
+          },
+          "correo": {
+            "type": "string"
+          },
+          "direccion": {
+            "type": "string"
+          },
+          "fecha_registro": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "nombre",
+          "documento"
+        ]
+      },
+      "Motocicletas": {
+        "type": "object",
+        "properties": {
+          "id_motocicleta": {
+            "type": "integer"
+          },
+          "id_cliente": {
+            "type": "integer"
+          },
+          "placa": {
+            "type": "string"
+          },
+          "marca": {
+            "type": "string"
+          },
+          "modelo": {
+            "type": "string"
+          },
+          "anio": {
+            "type": "integer"
+          },
+          "cilindraje": {
+            "type": "integer"
+          },
+          "kilometraje": {
+            "type": "integer"
+          }
+        }
+      },
+      "MotocicletasEntrada": {
+        "type": "object",
+        "properties": {
+          "id_cliente": {
+            "type": "integer"
+          },
+          "placa": {
+            "type": "string"
+          },
+          "marca": {
+            "type": "string"
+          },
+          "modelo": {
+            "type": "string"
+          },
+          "anio": {
+            "type": "integer"
+          },
+          "cilindraje": {
+            "type": "integer"
+          },
+          "kilometraje": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id_cliente",
+          "placa",
+          "marca",
+          "modelo"
+        ]
+      },
+      "Mecanicos": {
+        "type": "object",
+        "properties": {
+          "id_mecanico": {
+            "type": "integer"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "documento": {
+            "type": "string"
+          },
+          "telefono": {
+            "type": "string"
+          },
+          "especialidad": {
+            "type": "string"
+          },
+          "activo": {
+            "type": "boolean"
+          }
+        }
+      },
+      "MecanicosEntrada": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string"
+          },
+          "documento": {
+            "type": "string"
+          },
+          "telefono": {
+            "type": "string"
+          },
+          "especialidad": {
+            "type": "string"
+          },
+          "activo": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "nombre",
+          "documento"
+        ]
+      },
+      "Ordenes": {
+        "type": "object",
+        "properties": {
+          "id_orden": {
+            "type": "integer"
+          },
+          "id_motocicleta": {
+            "type": "integer"
+          },
+          "id_mecanico": {
+            "type": "integer"
+          },
+          "fecha_ingreso": {
+            "type": "string"
+          },
+          "fecha_cierre": {
+            "type": "string"
+          },
+          "descripcion_problema": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string"
+          },
+          "observaciones": {
+            "type": "string"
+          }
+        }
+      },
+      "OrdenesEntrada": {
+        "type": "object",
+        "properties": {
+          "id_motocicleta": {
+            "type": "integer"
+          },
+          "id_mecanico": {
+            "type": "integer"
+          },
+          "fecha_ingreso": {
+            "type": "string"
+          },
+          "fecha_cierre": {
+            "type": "string"
+          },
+          "descripcion_problema": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string"
+          },
+          "observaciones": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id_motocicleta",
+          "descripcion_problema"
+        ]
+      },
+      "Servicios": {
+        "type": "object",
+        "properties": {
+          "id_servicio": {
+            "type": "integer"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "descripcion": {
+            "type": "string"
+          },
+          "precio": {
+            "type": "number"
+          },
+          "activo": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ServiciosEntrada": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string"
+          },
+          "descripcion": {
+            "type": "string"
+          },
+          "precio": {
+            "type": "number"
+          },
+          "activo": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "nombre",
+          "precio"
+        ]
+      },
+      "Repuestos": {
+        "type": "object",
+        "properties": {
+          "id_repuesto": {
+            "type": "integer"
+          },
+          "codigo": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "descripcion": {
+            "type": "string"
+          },
+          "stock": {
+            "type": "integer"
+          },
+          "precio_unitario": {
+            "type": "number"
+          }
+        }
+      },
+      "RepuestosEntrada": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "descripcion": {
+            "type": "string"
+          },
+          "stock": {
+            "type": "integer"
+          },
+          "precio_unitario": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "codigo",
+          "nombre",
+          "stock",
+          "precio_unitario"
+        ]
+      },
+      "Detalle_servicios": {
+        "type": "object",
+        "properties": {
+          "id_detalle_servicio": {
+            "type": "integer"
+          },
+          "id_orden": {
+            "type": "integer"
+          },
+          "id_servicio": {
+            "type": "integer"
+          },
+          "cantidad": {
+            "type": "integer"
+          },
+          "precio_aplicado": {
+            "type": "number"
+          }
+        }
+      },
+      "Detalle_serviciosEntrada": {
+        "type": "object",
+        "properties": {
+          "id_orden": {
+            "type": "integer"
+          },
+          "id_servicio": {
+            "type": "integer"
+          },
+          "cantidad": {
+            "type": "integer"
+          },
+          "precio_aplicado": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id_orden",
+          "id_servicio"
+        ]
+      },
+      "Detalle_repuestos": {
+        "type": "object",
+        "properties": {
+          "id_detalle_repuesto": {
+            "type": "integer"
+          },
+          "id_orden": {
+            "type": "integer"
+          },
+          "id_repuesto": {
+            "type": "integer"
+          },
+          "cantidad": {
+            "type": "integer"
+          },
+          "precio_aplicado": {
+            "type": "number"
+          }
+        }
+      },
+      "Detalle_repuestosEntrada": {
+        "type": "object",
+        "properties": {
+          "id_orden": {
+            "type": "integer"
+          },
+          "id_repuesto": {
+            "type": "integer"
+          },
+          "cantidad": {
+            "type": "integer"
+          },
+          "precio_aplicado": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id_orden",
+          "id_repuesto"
+        ]
+      }
+    }
+  }
+}

@@ -61,6 +61,7 @@ def crear(recurso, datos):
                 if repuesto["stock"] < datos["cantidad"]:
                     raise ErrorApi("No hay suficientes unidades en el inventario.")
                 cursor.execute(consulta, tuple(datos.values()))
+                nuevo_id = cursor.lastrowid
                 cursor.execute(
                     "UPDATE repuestos SET stock = stock - %s WHERE id_repuesto = %s",
                     (datos["cantidad"], datos["id_repuesto"]),
@@ -68,9 +69,10 @@ def crear(recurso, datos):
             elif recurso == "detalle_servicios":
                 _comprobar_orden_abierta(cursor, datos["id_orden"])
                 cursor.execute(consulta, tuple(datos.values()))
+                nuevo_id = cursor.lastrowid
             else:
                 cursor.execute(consulta, tuple(datos.values()))
-            nuevo_id = cursor.lastrowid
+                nuevo_id = cursor.lastrowid
         conexion.commit()
     return buscar(recurso, nuevo_id)
 
