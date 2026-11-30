@@ -57,6 +57,8 @@ Recursos: `clientes`, `motocicletas`, `mecanicos`, `ordenes`, `servicios`, `repu
 
 ## Swagger
 
+La ruta inicial `GET /` muestra la lista de todos los endpoints y sus m?todos.
+
 - Interfaz para probar la API: `/docs`.
 - Documento OpenAPI: `/openapi.json`.
 - Copia del documento: `swagger.json`.

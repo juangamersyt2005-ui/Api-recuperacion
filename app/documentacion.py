@@ -65,6 +65,18 @@ def crear_documentacion():
                                         "mensaje": {"type": "string"},
                                         "documentacion": {"type": "string"},
                                         "salud": {"type": "string"},
+                                        "endpoints": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "metodo": {"type": "string"},
+                                                    "ruta": {"type": "string"},
+                                                    "descripcion": {"type": "string"},
+                                                },
+                                                "required": ["metodo", "ruta", "descripcion"],
+                                            },
+                                        },
                                     },
                                 }
                             }
